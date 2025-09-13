@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FitFlex — Fitness, Classes & Wellbeing</title>
+  <meta name="description" content="FitFlex — classes, workouts, and wellbeing. Static frontend example (no Node.js)." />
+
+  <style>
+    /* --- Theme & layout --- */
+    :root{
+      --bg-dark: #000;
+      --panel: rgba(10,10,10,0.7);
+      --muted: #98a0a6;
+      --accent: #00FF85;
+      --accent-blue: #00BFFF;
+      --glass: rgba(255,255,255,0.04);
+      --card: rgba(255,255,255,0.03);
+      --radius: 12px;
+      --max-width: 1200px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.6);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    html,body { height: 100%; margin:0; font-family: var(--font-sans); color: #fff; background: #000; }
+    /* Background: gym image + dark overlay. */
+    body::before {
+      content:"";
+      position: fixed; inset:0; z-index:-2;
+      background-image: url('https://images.unsplash.com/photo-1558611848-73f7eb4001d5?auto=format&fit=crop&w=1800&q=80');
+      background-size: cover;
+      background-position: center;
+      filter: saturate(0.9) brightness(0.45);
+    }
+    /* Grad that appears on scroll-like feel */
+    body::after {
+      content:"";
+      position: fixed; inset:0; z-index:-1;
+      background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.85) 70%);
+    }
+
+    .app {
+      max-width: var(--max-width);
+      margin: 20px auto;
+      padding: 18px;
+    }
+
+    /* Header */
+    header.site {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      background: var(--panel);
+      padding: 12px 16px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+    }
+
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      cursor:pointer;
+    }
+    .logo {
+      width:44px;height:44px;border-radius:10px;
+      display:flex;align-items:center;justify-content:center;font-weight:800;
+      background: linear-gradient(135deg, var(--accent), #ff9a8b);
+      color:#001;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+    .brand h1 { margin:0; font-size:18px; color: var(--accent); }
+    nav.primary { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    nav.primary button {
+      background:transparent;border:0;color:#ddd;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600;
+    }
+    nav.primary button.active {
+      border-bottom: 2px solid var(--accent);
+      color: var(--accent);
+    }
+    .header-actions { display:flex; gap:8px; align-items:center; }
+
+    /* Layout */
+    main.container { margin-top:18px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.6));
+      padding: 48px;
+      border-radius: 14px;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+      align-items:center;
+    }
+    .hero h2 { margin:0;font-size:36px;color:var(--accent); }
+    .hero p { margin:12px 0;color:var(--muted);max-width:720px; font-size:15px; }
+
+    .hero-cta { display:flex; gap:12px; flex-direction:column; align-items:center; }
+    .big-cta { background: var(--accent); color:#001; border-radius:12px; padding:12px 18px; font-weight:800; border:0; cursor:pointer; width:100%; }
+    .second-cta { background: var(--accent-blue); color:#fff; border-radius:12px; padding:10px 14px; border:0; cursor:pointer; width:100%; }
+
+    /* Panels */
+    .panel { background: var(--card); padding:16px; border-radius:12px; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+    .muted { color: var(--muted); }
+
+    /* Programs / Why Choose etc */
+    .two-col { display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+    .list-item { display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; }
+
+    /* Membership / Plans */
+    .plans { display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; }
+    .plan { flex:1; min-width:220px; padding:14px; border-radius:12px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); }
+    .plan h3 { margin:0 0 8px; color:var(--accent); }
+    .plan .price { font-size:20px; font-weight:800; margin-top:6px; color:var(--accent-blue); }
+    .plan button { margin-top:12px; padding:8px 12px; border-radius:10px; border:0; cursor:pointer; background:var(--accent); color:#001; font-weight:700; }
+
+    /* Exercises */
+    .ex-controls { display:flex; gap:10px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+    .cat-btn { padding:8px 12px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.06); cursor:pointer; color:#ddd; }
+    .cat-btn.active { background: var(--accent); color:#001; border-color: var(--accent); }
+
+    .grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+    .exercise-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px; overflow:hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.03);
+      display:flex; flex-direction:column;
+    }
+    .exercise-card img { width:100%; height:160px; object-fit:cover; display:block; }
+    .exercise-body { padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .exercise-meta { font-size:13px; color:var(--muted); }
+    .fav-btn { align-self:flex-end; border:0;background:transparent;font-size:20px; cursor:pointer; }
+
+    /* Blog */
+    .blog-grid { display:grid; grid-template-columns: 1fr 380px; gap:16px; }
+    .blog-list { display:grid; gap:14px; }
+    .blog-card { display:flex; gap:12px; background:var(--card); padding:12px; border-radius:12px; }
+    .blog-card img { width:160px; height:110px; object-fit:cover; border-radius:8px; }
+    .blog-card h4 { margin:0 0 6px 0; color:var(--accent-blue); }
+
+    /* Footer */
+    footer.site { margin-top:18px; padding:18px; background:var(--panel); border-radius:12px; text-align:center; color:var(--muted); }
+
+    /* Modal */
+    .modal-backdrop { position:fixed; inset:0; background: rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:60; }
+    .modal { background:#0b0b0b; padding:18px; border-radius:12px; width: min(760px, 96%); box-shadow: var(--shadow); border:1px solid rgba(255,255,255,0.04); color:#fff; }
+    .modal h3 { margin-top:0; color:var(--accent); }
+    .modal form { display:grid; gap:10px; }
+    .input, select { padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:#fff; }
+    .modal .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:6px; }
+    .btn-muted { background:transparent; border:1px solid rgba(255,255,255,0.06); padding:8px 12px; border-radius:8px; color:#ddd; cursor:pointer; }
+
+    @media (max-width:920px){
+      .hero { grid-template-columns: 1fr; padding:28px; }
+      .blog-grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root" class="app"></div>
+
+  <!-- React + ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel" data-presets="react" data-type="module">
+  // FitFlex final app (full)
+  const { useState, useEffect, useRef } = React;
+
+  /* --- Data: 7 exercises per category (49 total). Each has an image from Unsplash --- */
+  const EXERCISES = [
+    // Chest (7)
+    { id:"ch1", name:"Bench Press", bodyPart:"chest", equipment:"barbell", image:"https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=900&q=80" },
+    { id:"ch2", name:"Incline Dumbbell Press", bodyPart:"chest", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1605296867724-7f16591b1af6?auto=format&fit=crop&w=900&q=80" },
+    { id:"ch3", name:"Push Up", bodyPart:"chest", equipment:"body weight", image:"https://images.unsplash.com/photo-1594737625785-d2f8a80f5e7e?auto=format&fit=crop&w=900&q=80" },
+    { id:"ch4", name:"Chest Fly", bodyPart:"chest", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1597076536988-0c6e0f1f6e9e?auto=format&fit=crop&w=900&q=80" },
+    { id:"ch5", name:"Decline Press", bodyPart:"chest", equipment:"barbell", image:"https://images.unsplash.com/photo-1605296867538-043c39f3f11b?auto=format&fit=crop&w=900&q=80" },
+    { id:"ch6", name:"Cable Crossover", bodyPart:"chest", equipment:"machine", image:"https://images.unsplash.com/photo-1594381898411-bf5e0f91b9d6?auto=format&fit=crop&w=900&q=80" },
+    { id:"ch7", name:"Dips", bodyPart:"chest", equipment:"body weight", image:"https://images.unsplash.com/photo-1558611848-73f7eb4001d5?auto=format&fit=crop&w=900&q=80" },
+
+    // Back (7)
+    { id:"b1", name:"Pull Up", bodyPart:"back", equipment:"body weight", image:"https://images.unsplash.com/photo-1526406915893-3188d176df97?auto=format&fit=crop&w=900&q=80" },
+    { id:"b2", name:"Deadlift", bodyPart:"back", equipment:"barbell", image:"https://images.unsplash.com/photo-1599058917212-d750089bc07d?auto=format&fit=crop&w=900&q=80" },
+    { id:"b3", name:"Bent Over Row", bodyPart:"back", equipment:"barbell", image:"https://images.unsplash.com/photo-1605296867541-4d5469b94d89?auto=format&fit=crop&w=900&q=80" },
+    { id:"b4", name:"Lat Pulldown", bodyPart:"back", equipment:"machine", image:"https://images.unsplash.com/photo-1597074881024-5ecf3a25e527?auto=format&fit=crop&w=900&q=80" },
+    { id:"b5", name:"Seated Cable Row", bodyPart:"back", equipment:"cable", image:"https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=900&q=80" },
+    { id:"b6", name:"T-Bar Row", bodyPart:"back", equipment:"barbell", image:"https://images.unsplash.com/photo-1605296867724-7f16591b1af6?auto=format&fit=crop&w=900&q=80" },
+    { id:"b7", name:"Superman", bodyPart:"back", equipment:"body weight", image:"https://images.unsplash.com/photo-1597076536895-ecddc23d81bb?auto=format&fit=crop&w=900&q=80" },
+
+    // Legs (7)
+    { id:"l1", name:"Squats", bodyPart:"legs", equipment:"barbell", image:"https://images.unsplash.com/photo-1600290334668-5d20e0c80a1c?auto=format&fit=crop&w=900&q=80" },
+    { id:"l2", name:"Lunges", bodyPart:"legs", equipment:"body weight", image:"https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=900&q=80" },
+    { id:"l3", name:"Leg Press", bodyPart:"legs", equipment:"machine", image:"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80" },
+    { id:"l4", name:"Romanian Deadlift", bodyPart:"legs", equipment:"barbell", image:"https://images.unsplash.com/photo-1598970434795-0c54fe7c0642?auto=format&fit=crop&w=900&q=80" },
+    { id:"l5", name:"Step Ups", bodyPart:"legs", equipment:"body weight", image:"https://images.unsplash.com/photo-1534367612943-9a5c6d5b9446?auto=format&fit=crop&w=900&q=80" },
+    { id:"l6", name:"Calf Raises", bodyPart:"legs", equipment:"body weight", image:"https://images.unsplash.com/photo-1584467735815-2b5b1f7b64bd?auto=format&fit=crop&w=900&q=80" },
+    { id:"l7", name:"Bulgarian Split Squat", bodyPart:"legs", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1584467735815-2b5b1f7b64bd?auto=format&fit=crop&w=900&q=80" },
+
+    // Shoulders (7)
+    { id:"s1", name:"Overhead Press", bodyPart:"shoulders", equipment:"barbell", image:"https://images.unsplash.com/photo-1584824486539-53bb4646bdbc?auto=format&fit=crop&w=900&q=80" },
+    { id:"s2", name:"Dumbbell Lateral Raise", bodyPart:"shoulders", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1599058917212-d750089bc07d?auto=format&fit=crop&w=900&q=80" },
+    { id:"s3", name:"Front Raise", bodyPart:"shoulders", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=900&q=80" },
+    { id:"s4", name:"Arnold Press", bodyPart:"shoulders", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1546484959-f6f1c3a20863?auto=format&fit=crop&w=900&q=80" },
+    { id:"s5", name:"Rear Delt Fly", bodyPart:"shoulders", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1526401281623-8f6f9d9bb5b5?auto=format&fit=crop&w=900&q=80" },
+    { id:"s6", name:"Face Pulls", bodyPart:"shoulders", equipment:"cable", image:"https://images.unsplash.com/photo-1605296867541-4d5469b94d89?auto=format&fit=crop&w=900&q=80" },
+    { id:"s7", name:"Shrugs", bodyPart:"shoulders", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1526401281623-8f6f9d9bb5b5?auto=format&fit=crop&w=900&q=80" },
+
+    // Arms (7)
+    { id:"a1", name:"Bicep Curl", bodyPart:"arms", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1597076536895-ecddc23d81bb?auto=format&fit=crop&w=900&q=80" },
+    { id:"a2", name:"Hammer Curl", bodyPart:"arms", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1594379905065-6f3af6ea6a88?auto=format&fit=crop&w=900&q=80" },
+    { id:"a3", name:"Tricep Dips", bodyPart:"arms", equipment:"body weight", image:"https://images.unsplash.com/photo-1558611848-73f7eb4001d5?auto=format&fit=crop&w=900&q=80" },
+    { id:"a4", name:"Overhead Tricep Extension", bodyPart:"arms", equipment:"dumbbell", image:"https://images.unsplash.com/photo-1594381898411-bf5e0f91b9d6?auto=format&fit=crop&w=900&q=80" },
+    { id:"a5", name:"Skull Crushers", bodyPart:"arms", equipment:"barbell", image:"https://images.unsplash.com/photo-1605296867724-7f16591b1af6?auto=format&fit=crop&w=900&q=80" },
+    { id:"a6", name:"Close Grip Bench Press", bodyPart:"arms", equipment:"barbell", image:"https://images.unsplash.com/photo-1600290334668-5d20e0c80a1c?auto=format&fit=crop&w=900&q=80" },
+    { id:"a7", name:"Preacher Curl", bodyPart:"arms", equipment:"machine", image:"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80" },
+
+    // Abs (7)
+    { id:"ab1", name:"Plank", bodyPart:"abs", equipment:"body weight", image:"https://images.unsplash.com/photo-1517964102631-8bfe7df16aa6?auto=format&fit=crop&w=900&q=80" },
+    { id:"ab2", name:"Crunches", bodyPart:"abs", equipment:"body weight", image:"https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80" },
+    { id:"ab3", name:"Leg Raises", bodyPart:"abs", equipment:"body weight", image:"https://images.unsplash.com/photo-1594737625785-d2f8a80f5e7e?auto=format&fit=crop&w=900&q=80" },
+    { id:"ab4", name:"Bicycle Crunch", bodyPart:"abs", equipment:"body weight", image:"https://images.unsplash.com/photo-1549576490-b0b4831ef60a?auto=format&fit=crop&w=900&q=80" },
+    { id:"ab5", name:"Russian Twists", bodyPart:"abs", equipment:"body weight", image:"https://images.unsplash.com/photo-1544213456-b9b5d3b2e42b?auto=format&fit=crop&w=900&q=80" },
+    { id:"ab6", name:"Hanging Knee Raises", bodyPart:"abs", equipment:"machine", image:"https://images.unsplash.com/photo-1546484959-f6f1c3a20863?auto=format&fit=crop&w=900&q=80" },
+    { id:"ab7", name:"Ab Wheel Rollout", bodyPart:"abs", equipment:"wheel", image:"https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=900&q=80" },
+
+    // Cardio (7)
+    { id:"c1", name:"Burpees", bodyPart:"cardio", equipment:"body weight", image:"https://images.unsplash.com/photo-1558611848-73f7eb4001d5?auto=format&fit=crop&w=900&q=80" },
+    { id:"c2", name:"Jump Rope", bodyPart:"cardio", equipment:"rope", image:"https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=900&q=80" },
+    { id:"c3", name:"Sprint Intervals", bodyPart:"cardio", equipment:"body weight", image:"https://images.unsplash.com/photo-1546484959-f6f1c3a20863?auto=format&fit=crop&w=900&q=80" },
+    { id:"c4", name:"Cycling", bodyPart:"cardio", equipment:"machine", image:"https://images.unsplash.com/photo-1597074881024-5ecf3a25e527?auto=format&fit=crop&w=900&q=80" },
+    { id:"c5", name:"Rowing", bodyPart:"cardio", equipment:"machine", image:"https://images.unsplash.com/photo-1549576490-b0b4831ef60a?auto=format&fit=crop&w=900&q=80" },
+    { id:"c6", name:"Mountain Climbers", bodyPart:"cardio", equipment:"body weight", image:"https://images.unsplash.com/photo-1526406915893-3188d176df97?auto=format&fit=crop&w=900&q=80" },
+    { id:"c7", name:"High Knees", bodyPart:"cardio", equipment:"body weight", image:"https://images.unsplash.com/photo-1594381898411-bf5e0f91b9d6?auto=format&fit=crop&w=900&q=80" },
+  ];
+
+  const CATEGORIES = [
+    { key:"all", label:"All", filter: () => true },
+    { key:"chest", label:"Chest", filter: ex => ex.bodyPart==="chest" },
+    { key:"back", label:"Back", filter: ex => ex.bodyPart==="back" },
+    { key:"legs", label:"Legs", filter: ex => ex.bodyPart==="legs" },
+    { key:"shoulders", label:"Shoulders", filter: ex => ex.bodyPart==="shoulders" },
+    { key:"arms", label:"Arms", filter: ex => ex.bodyPart==="arms" },
+    { key:"abs", label:"Abs", filter: ex => ex.bodyPart==="abs" },
+    { key:"cardio", label:"Cardio", filter: ex => ex.bodyPart==="cardio" },
+    { key:"dumbbell", label:"Dumbbell", filter: ex => ex.equipment && ex.equipment.toLowerCase().includes("dumbbell") },
+  ];
+
+  /* --- util: localStorage helpers --- */
+  const ls = {
+    get: (k, fallback) => {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch(e){ return fallback; }
+    },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){ } }
+  };
+
+  /* --- Header component --- */
+  function Header({ current, onNavigate }) {
+    return (
+      <header className="site">
+        <div className="brand" onClick={() => onNavigate('home')} role="button" aria-label="Go to home">
+          <div className="logo">FF</div>
+          <div>
+            <h1>FitFlex</h1>
+            <div style={{fontSize:12,color:'#9aa'}}>Move • Train • Recover</div>
+          </div>
+        </div>
+
+        <nav className="primary" aria-label="Primary navigation">
+          <button className={current==='home'?'active':''} onClick={() => onNavigate('home')}>Home</button>
+          <button className={current==='exercises'?'active':''} onClick={() => onNavigate('exercises')}>Exercises</button>
+          <button className={current==='favourites'?'active':''} onClick={() => onNavigate('favourites')}>Favourites</button>
+          <button className={current==='blog'?'active':''} onClick={() => onNavigate('blog')}>Blog</button>
+          <button className={current==='plans'?'active':''} onClick={() => onNavigate('plans')}>Plans</button>
+        </nav>
+
+        <div className="header-actions">
+          <button className="big-cta" onClick={() => onNavigate('plans')}>Join Now</button>
+          <button className="second-cta" onClick={() => onNavigate('trial')}>Book Free Trial</button>
+        </div>
+      </header>
+    );
+  }
+
+  /* --- Modal component for forms --- */
+  function Modal({ open, title, children, onClose }) {
+    useEffect(() => {
+      function onKey(e) { if(e.key==='Escape') onClose(); }
+      if(open) window.addEventListener('keydown', onKey);
+      return () => window.removeEventListener('keydown', onKey);
+    }, [open, onClose]);
+
+    if(!open) return null;
+    return (
+      <div className="modal-backdrop" role="dialog" aria-modal="true">
+        <div className="modal panel">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
+            <h3>{title}</h3>
+            <button className="btn-muted" onClick={onClose}>Close</button>
+          </div>
+          {children}
+        </div>
+      </div>
+    );
+  }
+
+  /* --- Home page --- */
+  function HomePage({ onOpenTrial, scrollToPlans }) {
+    return (
+      <main className="container">
+        <section className="hero panel" aria-label="Hero">
+          <div>
+            <h2>FitFlex — Your Personal Fitness Companion</h2>
+            <p>Train smarter. Eat better. Live stronger. Access studio-quality workouts, expert trainers and flexible plans — on your schedule.</p>
+            <div style={{display:'flex',gap:12,marginTop:12}}>
+              <button className="big-cta" onClick={scrollToPlans}>Join Now</button>
+              <button className="second-cta" onClick={onOpenTrial}>Book Free Trial</button>
+            </div>
+          </div>
+
+          <aside className="panel" style={{textAlign:'center'}}>
+            <img src="https://images.unsplash.com/photo-1558611848-73f7eb4001d5?auto=format&fit=crop&w=800&q=60" alt="group workout" style={{width:'100%',height:220,objectFit:'cover',borderRadius:10}}/>
+            <div style={{fontWeight:800,marginTop:12}}>Join a free trial session</div>
+            <div className="muted" style={{marginTop:8}}>No credit card required — friendly for beginners</div>
+            <div style={{marginTop:12}}>
+              <button className="second-cta" onClick={onOpenTrial}>Start Free</button>
+            </div>
+          </aside>
+        </section>
+
+        <section className="panel" aria-labelledby="programs">
+          <h2 id="programs">Programs & Services</h2>
+          <div className="two-col" style={{marginTop:10}}>
+            <div>
+              <div className="list-item"><div style={{fontSize:20}}>💪</div><div><strong>Strength Training</strong><div className="muted">Sculpt lean muscle and improve endurance</div></div></div>
+              <div className="list-item"><div style={{fontSize:20}}>🏃</div><div><strong>Cardio Workouts</strong><div className="muted">Burn fat and boost stamina</div></div></div>
+              <div className="list-item"><div style={{fontSize:20}}>🧘</div><div><strong>Yoga & Flexibility</strong><div className="muted">Balance and recovery</div></div></div>
+            </div>
+            <div>
+              <div className="list-item"><div style={{fontSize:20}}>🔥</div><div><strong>HIIT & CrossFit</strong><div className="muted">High-intensity functional workouts</div></div></div>
+              <div className="list-item"><div style={{fontSize:20}}>🎯</div><div><strong>Personal Training</strong><div className="muted">1-on-1 coaching and nutrition</div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="panel" aria-labelledby="why">
+          <h2 id="why">Why Choose FitFlex?</h2>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginTop:10}}>
+            <div className="panel">
+              <h3>Expert Trainers</h3>
+              <p className="muted">Certified coaches who adapt to your goals and level.</p>
+            </div>
+            <div className="panel">
+              <h3>Modern Equipment</h3>
+              <p className="muted">Top-tier machines and recovery tools for superior results.</p>
+            </div>
+            <div className="panel">
+              <h3>Nutrition Support</h3>
+              <p className="muted">Meal plans tailored for fat loss, muscle gain or maintenance.</p>
+            </div>
+            <div className="panel">
+              <h3>Flexible Memberships</h3>
+              <p className="muted">Month-to-month or annual options — choose what fits you.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="panel" aria-labelledby="testimonials">
+          <h2 id="testimonials">Transformations & Testimonials</h2>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:12,marginTop:12}}>
+            <blockquote style={{background:'transparent',borderLeft:'4px solid var(--accent-blue)',padding:'12px 14px',borderRadius:8}}>
+              “I lost 12kg in 4 months with FitFlex. I feel confident and full of energy!” – Anjali Mehta
+            </blockquote>
+            <blockquote style={{background:'transparent',borderLeft:'4px solid var(--accent-blue)',padding:'12px 14px',borderRadius:8}}>
+              “The trainers are amazing. I finally achieved the body I dreamed of.” – Rohit Sharma
+            </blockquote>
+            <blockquote style={{background:'transparent',borderLeft:'4px solid var(--accent-blue)',padding:'12px 14px',borderRadius:8}}>
+              “Yoga here reduced my stress and improved flexibility.” – Sneha Patel
+            </blockquote>
+          </div>
+        </section>
+
+        <section className="panel" aria-labelledby="plans">
+          <h2 id="plans">Membership Plans</h2>
+          <div className="plans" style={{marginTop:12}}>
+            <div className="plan">
+              <h3>Basic</h3>
+              <div className="price">₹1,500 / month</div>
+              <div className="muted">Gym access + Group classes</div>
+              <button onClick={() => document.dispatchEvent(new CustomEvent('openPlanForm',{detail:{plan:'Basic'}}))}>Choose Basic</button>
+            </div>
+            <div className="plan">
+              <h3>Standard</h3>
+              <div className="price">₹2,500 / month</div>
+              <div className="muted">All Basic + Nutrition support</div>
+              <button onClick={() => document.dispatchEvent(new CustomEvent('openPlanForm',{detail:{plan:'Standard'}}))}>Choose Standard</button>
+            </div>
+            <div className="plan">
+              <h3>Premium</h3>
+              <div className="price">₹4,000 / month</div>
+              <div className="muted">Personal trainer + Diet plan</div>
+              <button onClick={() => document.dispatchEvent(new CustomEvent('openPlanForm',{detail:{plan:'Premium'}}))}>Choose Premium</button>
+            </div>
+          </div>
+        </section>
+
+        <section className="panel" aria-labelledby="cta">
+          <h2 id="cta">💥 Ready to transform your life?</h2>
+          <p className="muted">Join FitFlex today and take your first step toward a healthier, stronger YOU!</p>
+          <div style={{display:'flex',gap:12,justifyContent:'center',marginTop:12}}>
+            <button className="big-cta" onClick={() => window.scrollTo({top:document.querySelector('#plans').offsetTop - 40, behavior:'smooth'})}>Join Now</button>
+            <button className="second-cta" onClick={() => document.dispatchEvent(new CustomEvent('openTrial'))}>Book Free Trial</button>
+          </div>
+        </section>
+
+        <footer className="panel" style={{textAlign:'center',marginTop:12}}>
+          <p>📍 123 Fitness Street, Bengaluru, India | 📞 +91 98765 43210 | 📧 contact@fitflex.com</p>
+          <p className="muted">Follow us on Instagram • Facebook • YouTube</p>
+          <p className="muted">© 2025 FitFlex. All Rights Reserved.</p>
+        </footer>
+      </main>
+    );
+  }
+
+  /* --- Exercises page --- */
+  function ExercisesPage({ favourites, onToggleFav }) {
+    const [category, setCategory] = useState('all');
+    const cat = CATEGORIES.find(c => c.key === category) || CATEGORIES[0];
+    const filtered = EXERCISES.filter(cat.filter);
+
+    return (
+      <main className="container">
+        <section className="panel">
+          <h2>Exercises</h2>
+          <div className="ex-controls" style={{marginTop:10}}>
+            {CATEGORIES.map(c => (
+              <button key={c.key} className={`cat-btn ${c.key===category?'active':''}`} onClick={() => setCategory(c.key)}>
+                {c.label}
+              </button>
+            ))}
+            <div style={{flex:1}} />
+            <div className="muted" style={{fontSize:13}}>Showing <strong>{filtered.length}</strong> exercises</div>
+          </div>
+
+          <div className="grid" style={{marginTop:10}}>
+            {filtered.map(ex => (
+              <article key={ex.id} className="exercise-card">
+                <img src={ex.image} alt={ex.name} />
+                <div className="exercise-body">
+                  <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:8}}>
+                    <div>
+                      <h3 style={{margin:0}}>{ex.name}</h3>
+                      <div className="exercise-meta">{ex.bodyPart} • {ex.equipment}</div>
+                    </div>
+                    <div>
+                      <button title="Add to favourites" className="fav-btn" onClick={() => onToggleFav(ex)}>
+                        {favourites.find(f => f.id === ex.id) ? '❤️' : '🤍'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div style={{marginTop:6}}>
+                    <button className="btn-muted" onClick={() => alert('Demo: play exercise video or open details (not implemented)')}>View Details</button>
+                    <button className="big-cta" style={{marginLeft:8}} onClick={() => {
+                      document.dispatchEvent(new CustomEvent('openPlanForm',{detail:{plan:'Standard'}}));
+                    }}>Start Plan</button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  /* --- Favourites page --- */
+  function FavouritesPage({ favourites, onToggleFav }) {
+    return (
+      <main className="container">
+        <section className="panel">
+          <h2>My Favourites ❤️</h2>
+          {favourites.length === 0 ? (
+            <div className="muted">No favourites yet. Add some from the Exercises page!</div>
+          ) : (
+            <div className="grid" style={{marginTop:10}}>
+              {favourites.map(ex => (
+                <article key={ex.id} className="exercise-card">
+                  <img src={ex.image} alt={ex.name} />
+                  <div className="exercise-body">
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                      <div>
+                        <h3 style={{margin:0}}>{ex.name}</h3>
+                        <div className="exercise-meta">{ex.bodyPart} • {ex.equipment}</div>
+                      </div>
+                      <div>
+                        <button className="fav-btn" onClick={() => onToggleFav(ex)}>💔</button>
+                      </div>
+                    </div>
+                    <div style={{marginTop:8}}>
+                      <button className="btn-muted" onClick={() => alert('Demo: open exercise details')}>View</button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+    );
+  }
+
+  /* --- Blog page (corporate style) --- */
+  function BlogPage() {
+    const posts = [
+      { id:1, title:"How to Build Sustainable Fitness Habits", excerpt:"Small, consistent actions beat occasional intensity. Learn systems and not just workouts.", image:"https://images.unsplash.com/photo-1546484959-f6f1c3a20863?auto=format&fit=crop&w=900&q=80", date:"Aug 14, 2025" },
+      { id:2, title:"Nutrition Strategies for Muscle Gain and Fat Loss", excerpt:"Macro-friendly meal templates, nutrient timing, and practical tips that work for busy people.", image:"https://images.unsplash.com/photo-1544213456-b9b5d3b2e42b?auto=format&fit=crop&w=900&q=80", date:"Jul 2, 2025" },
+      { id:3, title:"Recovery: The Overlooked Performance Multiplier", excerpt:"Why sleep, mobility and the right recovery tools multiply the gains from your training.", image:"https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=900&q=80", date:"May 22, 2025" },
+      { id:4, title:"Design a 12-Week Strength Program", excerpt:"A practical progression plan for beginners to intermediates — weekly templates included.", image:"https://images.unsplash.com/photo-1526406915893-3188d176df97?auto=format&fit=crop&w=900&q=80", date:"Mar 10, 2025" },
+    ];
+
+    return (
+      <main className="container">
+        <section className="panel">
+          <h2>Fitness Blog</h2>
+          <div className="blog-grid" style={{marginTop:12}}>
+            <div className="blog-list">
+              {posts.map(post => (
+                <article key={post.id} className="blog-card">
+                  <img src={post.image} alt={post.title} />
+                  <div>
+                    <h4>{post.title}</h4>
+                    <div className="muted" style={{fontSize:12,marginBottom:6}}>{post.date}</div>
+                    <p className="muted" style={{margin:0}}>{post.excerpt}</p>
+                    <div style={{marginTop:8}}>
+                      <button className="btn-muted" onClick={() => alert('Read more: demo only')}>Read more</button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <aside style={{minWidth:260}}>
+              <div className="panel">
+                <h3 style={{marginTop:0}}>From the Editor</h3>
+                <p className="muted">Weekly tips, science-backed practices, and member transformations. Subscribe to our newsletter for monthly deep dives.</p>
+                <div style={{marginTop:8}}>
+                  <input className="input" placeholder="Your email" id="subscribeEmail" />
+                  <div style={{marginTop:8}}><button className="big-cta" onClick={() => {
+                    const v = document.getElementById('subscribeEmail').value.trim();
+                    if(!v) return alert('Enter email (demo)');
+                    alert('Thanks — subscribed (demo).');
+                  }}>Subscribe</button></div>
+                </div>
+              </div>
+
+              <div className="panel" style={{marginTop:12}}>
+                <h3 style={{marginTop:0}}>Popular Topics</h3>
+                <ul className="muted">
+                  <li>Strength</li>
+                  <li>Nutrition</li>
+                  <li>Recovery</li>
+                  <li>Programming</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  /* --- Plan form modal (when user clicks a plan) --- */
+  function PlanFormModal({ open, onClose, plan, onSubmit }) {
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [phone, setPhone] = useState('');
+
+    useEffect(() => {
+      if(open) { setName(''); setEmail(''); setPhone(''); }
+    }, [open]);
+
+    function submit(e){
+      e.preventDefault();
+      if(!name || !email) return alert('Please enter name and email');
+      const data = { name, email, phone, plan, date: new Date().toISOString() };
+      onSubmit(data);
+      onClose();
+      alert('Thanks! Your plan request is saved (demo).');
+    }
+
+    return (
+      <Modal open={open} title={`Sign up: ${plan}`} onClose={onClose}>
+        <form onSubmit={submit}>
+          <input className="input" placeholder="Your name" value={name} onChange={e=>setName(e.target.value)} />
+          <input className="input" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
+          <input className="input" placeholder="Phone (optional)" value={phone} onChange={e=>setPhone(e.target.value)} />
+          <div className="actions">
+            <button type="button" className="btn-muted" onClick={onClose}>Cancel</button>
+            <button className="big-cta" type="submit">Submit</button>
+          </div>
+        </form>
+      </Modal>
+    );
+  }
+
+  /* --- Trial form modal --- */
+  function TrialFormModal({ open, onClose, onSubmit }) {
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [phone, setPhone] = useState('');
+    const [date, setDate] = useState('');
+
+    useEffect(()=>{ if(open){ setName(''); setEmail(''); setPhone(''); setDate(''); } }, [open]);
+
+    function submit(e){
+      e.preventDefault();
+      if(!name || !email) return alert('Please enter name and email');
+      const data = { name, email, phone, preferredDate: date, dateSubmitted: new Date().toISOString() };
+      onSubmit(data);
+      onClose();
+      alert('Thanks! Trial request saved (demo).');
+    }
+
+    return (
+      <Modal open={open} title="Book Free Trial" onClose={onClose}>
+        <form onSubmit={submit}>
+          <input className="input" placeholder="Your name" value={name} onChange={e=>setName(e.target.value)} />
+          <input className="input" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
+          <input className="input" placeholder="Phone (optional)" value={phone} onChange={e=>setPhone(e.target.value)} />
+          <input className="input" placeholder="Preferred date/time (optional)" value={date} onChange={e=>setDate(e.target.value)} />
+          <div className="actions">
+            <button type="button" className="btn-muted" onClick={onClose}>Cancel</button>
+            <button className="big-cta" type="submit">Request Trial</button>
+          </div>
+        </form>
+      </Modal>
+    );
+  }
+
+  /* --- Root App --- */
+  function App(){
+    const [page, setPage] = useState('home');
+    const [favourites, setFavourites] = useState(ls.get('fitflex_favs', []));
+    const [planModal, setPlanModal] = useState({open:false, plan: null});
+    const [trialOpen, setTrialOpen] = useState(false);
+
+    // store favs in localStorage
+    useEffect(() => ls.set('fitflex_favs', favourites), [favourites]);
+
+    // listen to global events triggered by inner buttons
+    useEffect(() => {
+      function onOpenPlan(e){ setPlanModal({open:true, plan: e.detail && e.detail.plan ? e.detail.plan : 'Standard'}); }
+      function onOpenTrial(){ setTrialOpen(true); }
+      window.addEventListener('openPlanForm', onOpenPlan);
+      window.addEventListener('openTrial', onOpenTrial);
+      return () => { window.removeEventListener('openPlanForm', onOpenPlan); window.removeEventListener('openTrial', onOpenTrial); };
+    }, []);
+
+    function toggleFav(ex){
+      setFavourites(prev => {
+        const exists = prev.find(p => p.id === ex.id);
+        if(exists) return prev.filter(p => p.id !== ex.id);
+        return [...prev, ex];
+      });
+    }
+
+    // persist submissions for forms
+    function handlePlanSubmit(data){
+      const existing = ls.get('fitflex_plan_submissions', []);
+      existing.unshift(data);
+      ls.set('fitflex_plan_submissions', existing);
+    }
+    function handleTrialSubmit(data){
+      const existing = ls.get('fitflex_trial_requests', []);
+      existing.unshift(data);
+      ls.set('fitflex_trial_requests', existing);
+    }
+
+    // navigation helper (special: 'trial' opens modal)
+    function navigate(to){
+      if(to === 'trial'){ setTrialOpen(true); setPage('home'); return; }
+      setPage(to);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    return (
+      <>
+        <Header current={page} onNavigate={navigate} />
+        {page === 'home' && <HomePage onOpenTrial={() => setTrialOpen(true)} scrollToPlans={() => {
+          setPage('home'); setTimeout(()=>{ const el = document.getElementById('plans'); if(el) window.scrollTo({top:el.offsetTop-20,behavior:'smooth'}); }, 50);
+        }} />}
+
+        {page === 'exercises' && <ExercisesPage favourites={favourites} onToggleFav={toggleFav} />}
+
+        {page === 'favourites' && <FavouritesPage favourites={favourites} onToggleFav={toggleFav} />}
+
+        {page === 'blog' && <BlogPage />}
+
+        {page === 'plans' && (
+          <main className="container">
+            <section className="panel" id="plans">
+              <h2>Membership Plans</h2>
+              <div className="plans" style={{marginTop:12}}>
+                <div className="plan">
+                  <h3>Basic</h3>
+                  <div className="price">₹1,500 / month</div>
+                  <div className="muted">Gym access + Group classes</div>
+                  <button onClick={() => setPlanModal({open:true,plan:'Basic'})}>Choose Basic</button>
+                </div>
+                <div className="plan">
+                  <h3>Standard</h3>
+                  <div className="price">₹2,500 / month</div>
+                  <div className="muted">All Basic + Nutrition support</div>
+                  <button onClick={() => setPlanModal({open:true,plan:'Standard'})}>Choose Standard</button>
+                </div>
+                <div className="plan">
+                  <h3>Premium</h3>
+                  <div className="price">₹4,000 / month</div>
+                  <div className="muted">Personal trainer + Diet plan</div>
+                  <button onClick={() => setPlanModal({open:true,plan:'Premium'})}>Choose Premium</button>
+                </div>
+              </div>
+            </section>
+          </main>
+        )}
+
+        {/* Plan form modal */}
+        <PlanFormModal open={planModal.open} plan={planModal.plan || 'Standard'}
+          onClose={() => setPlanModal({open:false,plan:null})}
+          onSubmit={handlePlanSubmit} />
+
+        {/* Trial form modal */}
+        <TrialFormModal open={trialOpen} onClose={() => setTrialOpen(false)} onSubmit={handleTrialSubmit} />
+
+        <footer className="site" style={{position:'relative',zIndex:20}}>
+          <div style={{maxWidth:1100,margin:'0 auto',display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+            <div>
+              <strong>FitFlex</strong>
+              <div className="muted" style={{fontSize:13}}>© 2025 FitFlex — Built for demo purposes</div>
+            </div>
+            <div className="muted" style={{fontSize:13}}>Terms • Privacy • Contact</div>
+          </div>
+        </footer>
+      </>
+    );
+  }
+
+  // Mount app
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
